@@ -3,6 +3,18 @@
 
 ---
 
+## Anggota Kelompok & Pembagian Peran
+Sesuai dengan panduan struktur kolaborasi proyek, berikut adalah pembagian peran dan tanggung jawab anggota kelompok:
+
+1. **Arya Andra Diazka (J0404251155)** – *DevOps / Platform Engineer* (Pengelolaan kontainer Docker, konfigurasi volume, dan integrasi repositori GitLab).
+2. **Aufa Rhaka Aji Kurniawan (J0404251017)** – *Network Administrator* (Konfigurasi IP addressing, subnetting GNS3 KM-TEST Loopback, routing MikroTik, dan firewall).
+3. **Yanuar Dwi Prasetya (J0404251022)** – *IoT Developer* (Pengembangan program pembacaan sensor pada ESP32 dan format payload komunikasi data MQTT).
+4. **Najwa Izzus Shufa (J0404251051)** – *Application & Integration Engineer* (Desain antarmuka dashboard ThingsBoard, visualisasi grafik, dan aturan alarm).
+5. **Kezia Catri Marintias (J0404251088)** – *Documentation & Analysis Lead* (Penyusunan TOR analisis kebutuhan, dokumentasi teknis, dan laporan pengujian T01–T09).
+6. **Zadda Fairurrizki Maulana (J0404251103)** – *QA & Testing Engineer* (Pengujian integrasi sistem *end-to-end*, skenario gangguan/troubleshooting, dan pemulihan layanan).
+
+---
+
 ## 1. Studi Kasus dan Latar Belakang Sistem
 Sistem monitoring yang dikembangkan pada proyek ini adalah **"Sistem Pemantauan Lingkungan Ruang Server dan Laboratorium Berbasis IoT (*Smart Server Room & Lab Environment Monitoring*)"**. Sistem ini dirancang untuk mengawasi kondisi fisik ruangan secara *real-time* guna mencegah potensi kerusakan perangkat jaringan akibat suhu panas berlebih, menjaga kestabilan kelembapan udara, serta mendeteksi malfungsi pada perangkat sensor sejak dini.
 
