@@ -1,0 +1,32 @@
+{
+  "title": "Monitoring Lingkungan Ruang Server Kelompok 2",
+  "configuration": {
+    "description": "Dashboard Monitoring Suhu dan Kelembapan Ruang Server - Kelas A2 K02",
+    "widgets": {
+      "temperature_gauge": {
+        "type": "latest",
+        "title": "Suhu Ruang Server (°C)",
+        "datasources": [{"type": "entity", "entityType": "DEVICE", "key": "temperature"}]
+      },
+      "humidity_gauge": {
+        "type": "latest",
+        "title": "Kelembapan Ruang Server (%RH)",
+        "datasources": [{"type": "entity", "entityType": "DEVICE", "key": "humidity"}]
+      },
+      "timeseries_chart": {
+        "type": "timeseries",
+        "title": "Grafik Riwayat Telemetri Real-Time",
+        "datasources": [
+          {"type": "entity", "entityType": "DEVICE", "key": "temperature"},
+          {"type": "entity", "entityType": "DEVICE", "key": "humidity"}
+        ]
+      },
+      "alarms_table": {
+        "type": "alarm",
+        "title": "Log Peringatan & Status Alarm",
+        "alarmStatusList": ["ACTIVE_UNACK", "ACTIVE_ACK"]
+      }
+    }
+  }
+}
+
