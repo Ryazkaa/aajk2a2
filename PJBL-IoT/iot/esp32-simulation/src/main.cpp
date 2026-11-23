@@ -51,7 +51,7 @@ void loop() {
   client.loop();
 
   unsigned long now = millis();
-  if (now - lastMsg > 3000) {
+  if (now - lastMsg > 5000) { // Interval pengiriman 5000 ms (5 detik sesuai standar TOR)
     lastMsg = now;
     
     float temp = dht.readTemperature();

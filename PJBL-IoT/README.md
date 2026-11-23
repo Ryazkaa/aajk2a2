@@ -29,7 +29,7 @@ Proyek ini dirancang secara terpadu (*end-to-end*) untuk memenuhi tagihan **Proj
 * **User Layer (Antarmuka Web Dashboard):** Pemantauan visual real-time melalui gauge digital, kurva tren riwayat, kartu status koneksi, dan tabel insiden alarm.
 
 ### 2. Persepsi IoT & Transmisi Telemetri MQTT
-* **Komunikasi Data MQTT Standar:** ESP32 mempublikasikan payload JSON berkala setiap 3 detik ke topik `v1/devices/me/telemetry` melalui port 1883.
+* **Komunikasi Data MQTT Standar:** ESP32 mempublikasikan payload JSON berkala setiap 5 detik ke topik `v1/devices/me/telemetry` melalui port 1883/1884.
 * **Firmware Tangguh (Auto-Reconnect):** Dilengkapi algoritma rekoneksi otomatis non-blocking sehingga mikrokontroler dapat pulih sendiri saat server atau jaringan mengalami fluktuasi tanpa perlu di-reset manual.
 
 ### 3. Containerization & Hardening Layanan (Docker Engine)
