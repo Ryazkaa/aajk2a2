@@ -8,7 +8,7 @@ const char* ssid = "Wokwi-GUEST";
 const char* password = "";
 
 const char* mqtt_server = "host.wokwi.internal";
-const int mqtt_port = 1883;
+const int mqtt_port = 1884; // Port ThingsBoard MQTT di Docker Host (1883 dipakai Mosquitto)
 const char* tb_token = "ESP32_SERVER_ROOM_TOKEN";
 
 #define DHTPIN 15
