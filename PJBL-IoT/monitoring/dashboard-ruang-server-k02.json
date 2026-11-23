@@ -6,7 +6,7 @@
   "configuration": {
     "description": "Dashboard Resmi Sistem Monitoring IoT Kelompok 2 Kelas A2",
     "widgets": {
-      "9d22c69e-08c8-49e8-b32c-6ed29dcb258b": {
+      "d30ddfa7-d9d1-4b88-a8b5-8e52fa9b123d": {
         "type": "timeseries",
         "sizeX": 24,
         "sizeY": 7,
@@ -15,7 +15,7 @@
             {
               "type": "entity",
               "name": null,
-              "entityAliasId": "esp32_device",
+              "entityAliasId": "f964e165-6202-4dfa-9ea2-6e9a61a818d1",
               "filterId": null,
               "dataKeys": [
                 {
@@ -109,10 +109,10 @@
         },
         "row": 0,
         "col": 0,
-        "id": "9d22c69e-08c8-49e8-b32c-6ed29dcb258b",
+        "id": "d30ddfa7-d9d1-4b88-a8b5-8e52fa9b123d",
         "typeFullFqn": "system.cards.timeseries_table"
       },
-      "7b33536a-b9cf-4a7c-80a8-bff1feb2509b": {
+      "da3ee708-a811-4f58-8004-d5c748716a73": {
         "typeFullFqn": "system.time_series_chart",
         "type": "timeseries",
         "sizeX": 24,
@@ -122,7 +122,7 @@
             {
               "type": "entity",
               "name": "",
-              "entityAliasId": "esp32_device",
+              "entityAliasId": "f964e165-6202-4dfa-9ea2-6e9a61a818d1",
               "dataKeys": [
                 {
                   "name": "temperature",
@@ -449,9 +449,9 @@
         },
         "row": 7,
         "col": 0,
-        "id": "7b33536a-b9cf-4a7c-80a8-bff1feb2509b"
+        "id": "da3ee708-a811-4f58-8004-d5c748716a73"
       },
-      "78229b73-98d8-410f-b3db-09714b1cde78": {
+      "21801eca-44ae-479c-8c10-7923ae31f3ae": {
         "type": "alarm",
         "sizeX": 24,
         "sizeY": 6,
@@ -498,7 +498,7 @@
           "alarmSource": {
             "type": "entity",
             "name": "alarms",
-            "entityAliasId": "esp32_device",
+            "entityAliasId": "f964e165-6202-4dfa-9ea2-6e9a61a818d1",
             "filterId": null,
             "dataKeys": [
               {
@@ -573,7 +573,7 @@
           "pageSize": 1024,
           "noDataDisplayMessage": ""
         },
-        "id": "78229b73-98d8-410f-b3db-09714b1cde78",
+        "id": "21801eca-44ae-479c-8c10-7923ae31f3ae",
         "typeFullFqn": "system.alarm_widgets.alarms_table",
         "row": 14,
         "col": 0
@@ -586,19 +586,19 @@
         "layouts": {
           "main": {
             "widgets": {
-              "9d22c69e-08c8-49e8-b32c-6ed29dcb258b": {
+              "d30ddfa7-d9d1-4b88-a8b5-8e52fa9b123d": {
                 "sizeX": 24,
                 "sizeY": 7,
                 "row": 0,
                 "col": 0
               },
-              "7b33536a-b9cf-4a7c-80a8-bff1feb2509b": {
+              "da3ee708-a811-4f58-8004-d5c748716a73": {
                 "sizeX": 24,
                 "sizeY": 7,
                 "row": 7,
                 "col": 0
               },
-              "78229b73-98d8-410f-b3db-09714b1cde78": {
+              "21801eca-44ae-479c-8c10-7923ae31f3ae": {
                 "sizeX": 24,
                 "sizeY": 6,
                 "row": 14,
@@ -616,8 +616,8 @@
       }
     },
     "entityAliases": {
-      "esp32_device": {
-        "id": "esp32_device",
+      "f964e165-6202-4dfa-9ea2-6e9a61a818d1": {
+        "id": "f964e165-6202-4dfa-9ea2-6e9a61a818d1",
         "alias": "ESP32 Ruang Server",
         "filter": {
           "type": "singleEntity",
@@ -660,14 +660,14 @@
   "resources": null,
   "id": {
     "entityType": "DASHBOARD",
-    "id": "73e43cc0-e77a-11f1-b45d-2740ba02ea48"
+    "id": "74d62bf0-e77c-11f1-b45d-2740ba02ea48"
   },
-  "createdTime": 1795464854156,
+  "createdTime": 1795465714735,
   "tenantId": {
     "entityType": "TENANT",
     "id": "bad69a80-e737-11f1-90d8-4bd98a41cd83"
   },
   "assignedCustomers": null,
-  "version": 3,
+  "version": 1,
   "externalId": null
 }
