@@ -43,6 +43,19 @@
                     "cellContentFunction": ""
                   },
                   "_hash": 0.6789
+                },
+                {
+                  "name": "status",
+                  "type": "timeseries",
+                  "label": "Status Alarm",
+                  "color": "#FFA726",
+                  "settings": {
+                    "useCellStyleFunction": false,
+                    "cellStyleFunction": "",
+                    "useCellContentFunction": false,
+                    "cellContentFunction": ""
+                  },
+                  "_hash": 0.98765
                 }
               ]
             }
@@ -655,6 +668,6 @@
     "id": "bad69a80-e737-11f1-90d8-4bd98a41cd83"
   },
   "assignedCustomers": null,
-  "version": 2,
+  "version": 3,
   "externalId": null
 }
