@@ -91,3 +91,25 @@ Ikuti urutan perintah berikut di terminal / Git Bash:
      curl -v telnet://localhost:1883
      ```
    * Atau arahkan firmware ESP32 Wokwi ke host port `1883` untuk mulai mengirim payload telemetri.
+
+---
+
+## 5. Bukti Hasil Implementasi & Verifikasi Deployment
+
+Berikut adalah dokumentasi hasil verifikasi eksekusi sistem 4 kontainer terpadu:
+
+### 5.1 Status Kesehatan 4 Kontainer (`docker ps`)
+Menampilkan seluruh kontainer (`postgres-iot`, `thingsboard-ce`, `mosquitto-broker`, dan `nginx-proxy`) dalam kondisi `Up`:
+
+![Status 4 Kontainer Docker](img/docker-ps-4-containers.png)
+
+### 5.2 Verifikasi Nginx Reverse Proxy Health Check
+Pengujian respons endpoint `/nginx-health` membuktikan Nginx aktif dan siap merutekan trafik:
+
+![Endpoint Nginx Health Check](img/nginx-health-check.png)
+
+### 5.3 Akses Web Dashboard ThingsBoard via Port 80 (Nginx)
+Akses Web UI ThingsBoard berhasil dimuat melalui Reverse Proxy Nginx pada port HTTP standar 80 (`http://localhost`):
+
+![Antarmuka ThingsBoard via Nginx Reverse Proxy](img/nginx-proxy-thingsboard.png)
+

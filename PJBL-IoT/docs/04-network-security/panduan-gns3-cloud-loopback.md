@@ -1,50 +1,94 @@
-# Dokumentasi Administrasi Jaringan, GNS3 Cloud Node, dan Keamanan Layanan
+# Dokumentasi Administrasi Jaringan, GNS3 Cloud Node, dan Routing Multi-Segmen
 
-Dokumen ini memuat implementasi konfigurasi jaringan menggunakan GNS3 (MikroTik CHR & Cloud Loopback Adapter), tabel pengalamatan IP, serta aturan keamanan firewall filter sesuai ketentuan TOR PjBL AAJ Minggu 13 dan 14.
-
----
-
-## 1. Tabel Pengalamatan IP (IP Addressing & Subnetting)
-
-Sistem menggunakan blok subnet `192.168.21.0/24` (`255.255.255.0`) yang menjembatani jaringan simulasi di GNS3 dengan server host container Docker:
-
-| Nama Perangkat / Node | Interface | IP Address | Subnet Mask | Default Gateway | Peran dalam Arsitektur |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Host Server (Docker)** | `KM-TEST Loopback` | `192.168.21.2` | `255.255.255.0` | - | Server ThingsBoard (`:8080`) & MQTT Broker (`:1883`) |
-| **MikroTik CHR** | `ether1` (`e0`) | `192.168.21.1` | `255.255.255.0` | - | Interface Router menuju `Cloud1` (Host Server) |
-| **MikroTik CHR** | `bridge-iot` (`e1`) | `192.168.21.3` | `255.255.255.0` | - | Default Gateway menuju `Switch1` & Klien LAN |
-| **PC1 (VPCS)** | `e0` | `192.168.21.10` | `255.255.255.0` | `192.168.21.3` | Klien Penguji Konektivitas Jaringan 1 |
-| **PC2 (VPCS)** | `e0` | `192.168.21.20` | `255.255.255.0` | `192.168.21.3` | Klien Penguji Konektivitas Jaringan 2 |
-| **PC3 (VPCS)** | `e0` | `192.168.21.30` | `255.255.255.0` | `192.168.21.3` | Klien Penguji Konektivitas Jaringan 3 |
-| **ESP32 (Wokwi Node)** | `WiFi (Wokwi-GUEST)` | `host.wokwi.internal` | `255.255.255.0` | `192.168.21.2` | Sensor IoT pengirim payload telemetri MQTT |
+Dokumen ini memuat implementasi konfigurasi infrastruktur jaringan menggunakan **GNS3**, **MikroTik Cloud Hosted Router (CHR) v7**, **Cloud Node (Microsoft KM-TEST Loopback Adapter)**, tabel pengalamatan IP multi-segmen, serta matriks firewall filter sesuai acuan **TOR PjBL AAJ Halaman 3 (Gambar 1)**, **Halaman 4 & 10 (Gambar 2)**, dan kriteria pengujian **T06 Konektivitas** & **T07 Keamanan**.
 
 ---
 
-## 2. Prosedur Integrasi Cloud Node GNS3 dengan Host Server
+## 1. Arsitektur Jaringan Multi-Segmen (*3-Segment Routing*)
 
-1. **Instalasi Loopback Adapter**: Menambahkan hardware virtual `Microsoft KM-TEST Loopback Adapter` via Device Manager.
-2. **Konfigurasi IP Host**: Menetapkan IP statis `192.168.21.2/24` pada adapter loopback Windows.
-3. **Binding Cloud Node GNS3**: Menautkan node `Cloud1` pada server lokal GNS3 ke adapter loopback.
-4. **Konfigurasi MikroTik CHR**: Mengatur bridge interface antara `ether1` dan `ether2` serta menerapkan firewall filter rules.
+Sesuai arahan dosen pengampu untuk menghubungkan seluruh segmen arsitektur secara komprehensif di GNS3, router MikroTik CHR membagi jaringan menjadi 3 subnet terisolasi dengan routing Layer-3:
+
+```mermaid
+flowchart TD
+    subgraph S1["Segmen IoT (192.168.10.0/24)"]
+        ESP["ESP32 Sensor / VPCS-IoT<br>IP: 192.168.10.10/24<br>GW: 192.168.10.1"]
+        SW_IOT["Switch IoT"]
+        ESP --- SW_IOT
+    end
+
+    subgraph S2["Segmen Client LAN (192.168.20.0/24)"]
+        PC1["PC1-Client (VPCS)<br>IP: 192.168.20.10/24<br>GW: 192.168.20.1"]
+        SW_LAN["Switch Client LAN"]
+        PC1 --- SW_LAN
+    end
+
+    subgraph R["Core Router MikroTik CHR v7"]
+        E3["ether3: 192.168.10.1/24"]
+        E2["ether2: 192.168.20.1/24"]
+        E1["ether1: 192.168.21.1/24"]
+    end
+
+    subgraph S3["Segmen Server Farm / DMZ (192.168.21.0/24)"]
+        CLOUD["GNS3 Cloud1 Node<br>(KM-TEST Loopback Host)<br>IP: 192.168.21.2/24"]
+        subgraph DOCKER["Host Docker Stack (4-in-1)"]
+            NGINX["Nginx Proxy (:80)"]
+            TB["ThingsBoard (:8080)"]
+            MOSQ["Mosquitto MQTT (:1883)"]
+            PG["PostgreSQL (:5432 - BLOCKED)"]
+        end
+        CLOUD --- DOCKER
+    end
+
+    SW_IOT --- E3
+    SW_LAN --- E2
+    E1 --- CLOUD
+```
 
 ---
 
-## 3. Kebijakan Firewall & Keamanan Port Layanan (Pengujian T07)
+## 2. Tabel Pengalamatan IP (*IP Addressing & Subnetting*)
 
-* **Port `1883/TCP` (MQTT Broker)**: **DIIZINKAN (`ACCEPT`)** — Untuk aliran data telemetri ESP32.
-* **Port `8080/TCP` (HTTP Dashboard)**: **DIIZINKAN (`ACCEPT`)** — Untuk akses dashboard ThingsBoard dari browser.
-* **Port `5432/TCP` (PostgreSQL Database)**: **DIBLOKIR (`DROP`)** — Mencegah akses database langsung dari luar container.
-* **Protokol `ICMP` (Ping)**: **DIIZINKAN (`ACCEPT`)** — Untuk verifikasi konektivitas antarsegmen.
+| Segmen Jaringan | Node / Perangkat | Interface | IP Address | Netmask | Default Gateway | Fungsi & Peran |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Server Farm / DMZ** | **MikroTik CHR** | `ether1` | `192.168.21.1` | `/24` | - | Gateway router menuju subnet server host |
+| **Server Farm / DMZ** | **Host Server (Docker)** | `KM-TEST Loopback` | `192.168.21.2` | `/24` | `192.168.21.1` | Menjalankan Nginx (:80), Mosquitto (:1883), ThingsBoard (:8080), PostgreSQL |
+| **Client LAN** | **MikroTik CHR** | `ether2` | `192.168.20.1` | `/24` | - | Gateway router menuju subnet workstation klien |
+| **Client LAN** | **PC1-Client (VPCS)** | `e0` | `192.168.20.10` | `/24` | `192.168.20.1` | Klien penguji web dashboard & latency jaringan |
+| **Client LAN** | **PC2-Client (VPCS)** | `e0` | `192.168.20.20` | `/24` | `192.168.20.1` | Klien penguji redundansi akses jaringan |
+| **IoT Sensor** | **MikroTik CHR** | `ether3` | `192.168.10.1` | `/24` | - | Gateway router menuju subnet perangkat IoT |
+| **IoT Sensor** | **Node-IoT (VPCS)** | `e0` | `192.168.10.10` | `/24` | `192.168.10.1` | Node penguji konektivitas segmen sensor |
+| **IoT Sensor** | **ESP32 (Wokwi)** | `WiFi Wokwi` | Dinamis / Host-NAT | `/24` | `192.168.21.2` | Mengirim payload MQTT ke `192.168.21.2:1883` |
 
 ---
 
-## 4. Bukti Pengujian Konektivitas (Pengujian T06)
+## 3. Kebijakan Keamanan Port & Firewall Filter (*Pengujian T07*)
 
-1. **Verifikasi IP Loopback pada Host (`ipconfig /all`)**:
-   ![Konfigurasi IP Loopback](ipconfig-loopback.png)
+Router MikroTik CHR menerapkan aturan firewall filter pada chain `forward` dan `input`:
 
-2. **Topologi Jaringan GNS3 (`192.168.21.0/24`)**:
-   ![Topologi GNS3](topologi-gns3.png)
+1. **ICMP / Ping (`ACCEPT`)**: Diizinkan antarsegmen untuk pengujian diagnostik konektivitas (**T06**).
+2. **HTTP Port 80 (Nginx) & 8080 (ThingsBoard) (`ACCEPT`)**: Hanya diizinkan dari Client LAN (`192.168.20.0/24`) menuju Server (`192.168.21.2`).
+3. **MQTT Port 1883 (Mosquitto) (`ACCEPT`)**: Hanya diizinkan dari IoT Segment (`192.168.10.0/24`) menuju Server (`192.168.21.2`).
+4. **PostgreSQL Port 5432 (`DROP`)**: Diblokir keras dari seluruh akses eksternal di luar server lokal untuk menjaga integritas database.
 
-3. **Hasil Uji `ping` dari VPCS ke Gateway CHR dan Server Host**:
-   ![Bukti Ping VPCS](bukti-ping-vpcs.png)
+Skrip konfigurasi lengkap tersimpan pada [mikrotik-chr-config.rsc](../../network/mikrotik-chr-config.rsc).
+
+---
+
+## 4. Bukti Hasil Implementasi & Pengujian Jaringan (T06 & T07)
+
+Berikut adalah dokumentasi hasil konfigurasi dan validasi:
+
+### 4.1 Topologi Jaringan Multi-Segmen di GNS3
+Menampilkan router MikroTik CHR v7 menghubungkan 3 segmen (Server Cloud, Client LAN Switch, IoT Switch):
+
+![Topologi Jaringan GNS3 Lengkap](topologi-gns3.png)
+
+### 4.2 Verifikasi Konfigurasi IP Loopback Server Host (`ipconfig /all`)
+Menampilkan adapter Microsoft KM-TEST Loopback pada Windows host terkonfigurasi IP `192.168.21.2/24`:
+
+![Konfigurasi IP Loopback Host](ipconfig-loopback.png)
+
+### 4.3 Bukti Uji Ping Konektivitas Antarsegmen (VPCS ke Server & Router)
+Pengujian ICMP dari VPCS Client (`192.168.20.10`) sukses menjangkau Gateway (`192.168.20.1`) dan Server Host (`192.168.21.2`):
+
+![Bukti Ping VPCS Sukses](bukti-ping-vpcs.png)
