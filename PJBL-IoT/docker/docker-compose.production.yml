@@ -1,5 +1,5 @@
 # =====================================================================
-# DOCKER COMPOSE HARDENED PRODUCTION ENVIRONMENT
+# DOCKER COMPOSE HARDENED PRODUCTION ENVIRONMENT (4 LAYANAN LENGKAP)
 # Proyek PjBL Administrasi Aplikasi Jaringan - Kelompok 2 Kelas A2
 # Standar: T05 Deployment & T07 Keamanan Port Layanan
 # =====================================================================
@@ -7,58 +7,96 @@
 version: '3.8'
 
 services:
- mytb-postgres:
-  image: postgres:15-alpine
-  container_name: tb-postgres-prod
-  restart: ${DOCKER_RESTART_POLICY:-always}
-  environment:
-   POSTGRES_DB: ${POSTGRES_DB:-thingsboard}
-   POSTGRES_USER: ${POSTGRES_USER:-postgres}
-   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_pass}
-   PGDATA: /var/lib/postgresql/data/pgdata
-  volumes:
-   - ./pgdata:/var/lib/postgresql/data
-  networks:
-   - tb-internal-net
-  expose:
-   - "5432"
-  healthcheck:
-   test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-thingsboard}"]
-   interval: 10s
-   timeout: 5s
-   retries: 5
-   start_period: 10s
+  # 1. Layanan Basis Data PostgreSQL Terisolasi
+  postgres:
+    image: postgres:15-alpine
+    container_name: tb-postgres-prod
+    restart: ${DOCKER_RESTART_POLICY:-always}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-thingsboard}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_pass}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_iot_data:/var/lib/postgresql/data
+    networks:
+      - tb-internal-net
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-thingsboard}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
- mytb-thingsboard:
-  image: thingsboard/tb-postgres:3.6.2
-  container_name: tb-server-prod
-  restart: ${DOCKER_RESTART_POLICY:-always}
-  depends_on:
-   mytb-postgres:
-    condition: service_healthy
-  environment:
-   TB_QUEUE_TYPE: ${TB_QUEUE_TYPE:-in-memory}
-   SPRING_DATASOURCE_URL: jdbc:postgresql://mytb-postgres:5432/${POSTGRES_DB:-thingsboard}
-   SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-   SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_pass}
-  volumes:
-   - ./tb-data:/data
-   - ./tb-logs:/var/log/thingsboard
-  ports:
-   - "8080:8080" # HTTP Web UI & REST API Dashboard
-   - "1883:1883" # MQTT Protocol Broker (Telemetri IoT)
-  networks:
-   - tb-internal-net
-  healthcheck:
-   test: ["CMD", "curl", "-f", "http://localhost:8080/login"]
-   interval: 30s
-   timeout: 10s
-   retries: 3
-   start_period: 90s
+  # 2. Layanan Platform IoT ThingsBoard Community Edition
+  thingsboard:
+    image: thingsboard/tb-postgres:latest
+    container_name: tb-server-prod
+    restart: ${DOCKER_RESTART_POLICY:-always}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TB_QUEUE_TYPE: ${TB_QUEUE_TYPE:-in-memory}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-thingsboard}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres_secure_pass}
+    volumes:
+      - tb_data:/data
+      - tb_logs:/var/log/thingsboard
+    ports:
+      - "8080:9090"
+      - "1884:1883"
+    networks:
+      - tb-internal-net
+
+  # 3. Dedicated MQTT Broker (Eclipse Mosquitto)
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: tb-mosquitto-prod
+    restart: ${DOCKER_RESTART_POLICY:-always}
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_logs:/mosquitto/log
+    networks:
+      - tb-internal-net
+
+  # 4. Reverse Proxy & HTTP Gateway (Nginx)
+  nginx:
+    image: nginx:alpine
+    container_name: tb-nginx-prod
+    restart: ${DOCKER_RESTART_POLICY:-always}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - thingsboard
+    networks:
+      - tb-internal-net
+
+volumes:
+  postgres_iot_data:
+    name: tb_prod_postgres_data
+  tb_data:
+    name: tb_prod_app_data
+  tb_logs:
+    name: tb_prod_app_logs
+  mosquitto_data:
+    name: tb_prod_mosquitto_data
+  mosquitto_logs:
+    name: tb_prod_mosquitto_logs
 
 networks:
- tb-internal-net:
-  driver: bridge
-  name: tb_isolated_network
-  driver_opts:
-   com.docker.network.bridge.enable_icc: "true"
+  tb-internal-net:
+    driver: bridge
+    name: tb_isolated_network
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "true"
