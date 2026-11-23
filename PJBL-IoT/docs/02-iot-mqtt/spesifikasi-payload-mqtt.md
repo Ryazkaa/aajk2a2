@@ -43,5 +43,6 @@ Data dikemas dalam bentuk objek JSON ringan (*lightweight*) dengan struktur kunc
  [TERKIRIM] Mode: NORMAL   | Payload: {"device_id": "ESP32-001", "temperature": 23.45, "humidity": 51.2, "status": "NORMAL"}
  [TERKIRIM] Mode: NORMAL   | Payload: {"device_id": "ESP32-001", "temperature": 24.10, "humidity": 50.8, "status": "NORMAL"}
  [TERKIRIM] Mode: OVERHEAT | Payload: {"device_id": "ESP32-001", "temperature": 34.80, "humidity": 55.4, "status": "CRITICAL_OVERHEAT"}
- [TERKIRIM] Mode: ANOMALY  | Payload: {"device_id": "ESP32-001", "temperature": 2.15, "humidity": 88.0, "status": "SYSTEM_SENSOR_ANOMALY"}
+ [TERKIRIM] Mode: ANOMALY  | Payload: {"device_id": "ESP32-001", "temperature": 8.50, "humidity": 52.0, "status": "SYSTEM_SENSOR_ANOMALY"}
+ [TERKIRIM] Mode: HUMIDITY | Payload: {"device_id": "ESP32-001", "temperature": 25.00, "humidity": 74.5, "status": "HIGH_HUMIDITY_WARNING"}
 ```

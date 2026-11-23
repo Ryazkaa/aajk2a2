@@ -39,7 +39,7 @@ flowchart LR
 1. **Perception Layer:** Mikrokontroler ESP32 mengakuisisi nilai suhu (°C) dan kelembapan (%RH) dari sensor DHT22, memeriksa validitas pembacaan, dan mengemasnya dalam format JSON.
 2. **Network Layer:** Mengatur pengalamatan IP, *routing* antar-subnet menggunakan router MikroTik CHR pada GNS3, dan menjembatani trafik menuju *host* fisik melalui antarmuka *Microsoft KM-TEST Loopback Adapter*.
 3. **Processing & Data Layer:** Seluruh layanan *backend* diisolasi menggunakan **Docker Container**. **ThingsBoard CE** memproses telemetri yang masuk dari *broker* MQTT dan menyimpannya ke dalam **PostgreSQL 16** yang dipasangi **Docker Volume (`postgres_iot_data`)** agar data bersifat persisten.
-4. **Application Layer:** Menyajikan antarmuka web *dashboard*, grafik deret waktu (*time-series*), serta mesin aturan (*Rule Engine*) untuk memicu alarm apabila suhu `> 32°C` (*Overheat*) atau `< 5°C` (*Sensor/System Fault*).
+4. **Application Layer:** Menyajikan antarmuka web *dashboard*, grafik deret waktu (*time-series*), serta mesin aturan (*Rule Engine*) untuk memicu alarm apabila suhu `> 32.0°C` (*Overheat*) atau `< 10.0°C` (*Sensor/System Fault*).
 5. **User Layer:** Akses pemantauan multi-pengguna melalui peramban web (*Web Browser*) untuk mendukung pengambilan keputusan dan pemeliharaan ruang server.
 
 ---
@@ -101,6 +101,6 @@ Berdasarkan rancangan topologi GNS3 *Cloud Node* dan arsitektur Docker, berikut 
 ## 4. Justifikasi Pemilihan Teknologi (Kesesuaian KKNI Level 6)
 
 1. **Protokol Komunikasi (MQTT vs HTTP):** Dipilih protokol **MQTT** karena bekerja dengan model *Publish/Subscribe* yang memiliki *overhead* paket jauh lebih kecil dibandingkan HTTP REST API, sangat efisien untuk pengiriman data sensor berkala dari mikrokontroler ESP32.
-2. **Platform IoT (ThingsBoard Community Edition):** Dipilih karena bersifat *open-source*, mendukung manajemen *device token*, memiliki *Rule Engine* bawaan untuk konfigurasi alarm suhu (`> 32°C` dan `< 5°C`), serta menyediakan *widget* visualisasi *real-time* yang lengkap.
+2. **Platform IoT (ThingsBoard Community Edition):** Dipilih karena bersifat *open-source*, mendukung manajemen *device token*, memiliki *Rule Engine* bawaan untuk konfigurasi alarm suhu (`> 32.0°C` dan `< 10.0°C`), serta menyediakan *widget* visualisasi *real-time* yang lengkap.
 3. **Penyimpanan Basis Data (PostgreSQL 16 + Docker Volume):** PostgreSQL mampu menangani data relasional dan *time-series* telemetri dengan stabilitas tinggi. Penggunaan **Docker Named Volume (`postgres_iot_data`)** menjamin data historis telemetri tetap aman (*persistent*) meskipun container diperbarui atau dihapus.
 4. **Simulasi Jaringan (GNS3 + MikroTik CHR + Loopback):** Memungkinkan pengujian administrasi jaringan nyata (routing, pembatasan firewall, dan uji *ping* lintas interface) yang terhubung langsung dengan container Docker pada mesin *host*.

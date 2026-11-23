@@ -24,13 +24,21 @@ Dashboard dirancang untuk memantau kondisi lingkungan ruang server melalui beber
 
 ## 3. Konfigurasi Rule Engine Alarm
 
-Terdapat tiga aturan alarm yang digunakan:
+Sistem menerapkan 4 status ambang batas alarm otomatis untuk memastikan keandalan lingkungan ruang server:
 
-| Status Alarm | Kondisi Pemicu | Kondisi Pemulihan | Severity |
-|---|---|---|---|
-| CRITICAL_OVERHEAT | temperature > 32°C | temperature <= 30°C | CRITICAL |
-| SYSTEM_SENSOR_ANOMALY | temperature < 5°C | temperature >= 10°C | MAJOR |
-| HIGH_HUMIDITY_WARNING | humidity > 70% | humidity <= 65% | WARNING |
+1. 🟢 **NORMAL:** Suhu 10.0°C – 32.0°C & Kelembapan 40.0% – 60.0% (Kondisi ideal operasional ruang server).
+2. 🔴 **CRITICAL_OVERHEAT:** Suhu > 32.0°C (*Severity: CRITICAL* — Memicu peringatan darurat sistem pendingin gagal).
+3. 🟡 **SYSTEM_SENSOR_ANOMALY:** Suhu < 10.0°C (*Severity: MAJOR* — Indikasi sensor rusak / beku).
+4. 🟠 **HIGH_HUMIDITY_WARNING:** Kelembapan > 70.0% (*Severity: WARNING* — Mencegah potensi kondensasi air pada papan sirkuit).
+
+Berikut adalah matriks aturan alarm (*Rule Engine*) yang dikonfigurasikan pada ThingsBoard:
+
+| Status Alarm | Kondisi Pemicu | Kondisi Pemulihan | Severity | Keterangan Operasional |
+|---|---|---|---|---|
+| **CRITICAL_OVERHEAT** | `temperature > 32.0°C` | `temperature <= 30.0°C` | CRITICAL | Memicu peringatan darurat sistem pendingin gagal. |
+| **SYSTEM_SENSOR_ANOMALY** | `temperature < 10.0°C` | `temperature >= 10.0°C` | MAJOR | Indikasi sensor rusak / beku / pembacaan anomali. |
+| **HIGH_HUMIDITY_WARNING** | `humidity > 70.0%` | `humidity <= 65.0%` | WARNING | Mencegah potensi kondensasi air pada papan sirkuit. |
+| **NORMAL** | `10.0°C <= temp <= 32.0°C` & `40.0% <= hum <= 60.0%` | - | INFO | Kondisi ideal lingkungan ruang server. |
 
 ## 4. Bukti Hasil Pengujian
 
@@ -42,7 +50,7 @@ Pada kondisi normal, dashboard menampilkan nilai suhu dan kelembapan yang berada
 
 ### 4.2 Dashboard Kondisi Anomali atau Peringatan
 
-Pada pengujian ini, parameter sensor diubah hingga melewati ambang batas yang telah ditentukan. Sistem kemudian menampilkan peringatan atau alarm sesuai dengan kondisi yang terdeteksi.
+Pada pengujian ini, parameter sensor diubah hingga melewati ambang batas anomali (suhu < 10.0°C). Sistem kemudian mendeteksi kegagalan sensor dan mengaktifkan status SYSTEM_SENSOR_ANOMALY.
 
 ![Dashboard Anomali](dashboard-anomali.png)
 

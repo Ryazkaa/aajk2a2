@@ -28,9 +28,9 @@ Sistem menerapkan aturan (*Rule Engine*) pada *Dashboard* ThingsBoard dengan kla
 
 | Jenis Peringatan | Kondisi Parameter | Tingkat (*Severity*) | Indikasi & Tindakan Sistem |
 | :--- | :--- | :---: | :--- |
-| **Overheating Alarm** | Suhu **`> 32°C`** | *Critical* | Indikasi pendingin ruangan (AC) mati atau beban server berlebih. Memicu alarm darurat panas pada dashboard. |
-| **System / Sensor Fault Alarm** | Suhu **`< 5°C`** | *Warning / Error* | **Anomali Sistem / Malfungsi Sensor:** Mustahil ruang server mencapai suhu di bawah 5°C secara alami. Mengindikasikan kegagalan pembacaan sensor, kabel lepas, atau *glitch* transmisi data pada ESP32. |
-| **High Humidity Alarm** | Kelembapan **`> 70%`** | *Major* | Indikasi udara terlalu lembap yang berisiko memicu kondensasi pada komponen elektronik server. |
+| **Overheating Alarm** | Suhu **`> 32.0°C`** | *Critical* | Indikasi pendingin ruangan (AC) mati atau beban server berlebih. Memicu alarm darurat panas pada dashboard (`CRITICAL_OVERHEAT`). |
+| **System / Sensor Fault Alarm** | Suhu **`< 10.0°C`** | *Major* | **Anomali Sistem / Malfungsi Sensor (`SYSTEM_SENSOR_ANOMALY`):** Mustahil ruang server mencapai suhu di bawah 10°C secara alami. Mengindikasikan kegagalan pembacaan sensor, kabel lepas, atau *glitch* transmisi data pada ESP32. |
+| **High Humidity Alarm** | Kelembapan **`> 70.0%`** | *Warning* | Indikasi udara terlalu lembap yang berisiko memicu kondensasi pada papan sirkuit elektronik server (`HIGH_HUMIDITY_WARNING`). |
 
 ## 4. Alur Komunikasi Data (*Data Flow*) & Arsitektur Jaringan
 1. **Perception Layer:** Mikrokontroler ESP32 membaca data suhu dan kelembapan dari sensor DHT22 serta melakukan validasi awal sebelum pengiriman.
@@ -43,9 +43,9 @@ Sebagai bagian dari perancangan awal, sistem akan diuji berdasarkan 9 indikator 
 * **T01 (Pembacaan Sensor):** Memastikan nilai suhu dan kelembapan terbaca dalam format numerik yang valid.
 * **T02 (Pengiriman MQTT):** Memastikan paket JSON diterima secara periodik oleh ThingsBoard.
 * **T03 (Dashboard):** Memastikan *widget* nilai *real-time* dan grafik historis berjalan akurat.
-* **T04 (Alarm):** Menguji pemicu alarm saat suhu `> 32°C` (*Overheat*) dan `< 5°C` (*System Problem / Sensor Anomaly*).
+* **T04 (Alarm):** Menguji pemicu alarm saat suhu `> 32.0°C` (*Overheat*) dan `< 10.0°C` (*System Problem / Sensor Anomaly*).
 * **T05 (Deployment):** Menguji ketahanan layanan Docker Compose dan persistensi data PostgreSQL saat container dimuat ulang.
 * **T06 (Konektivitas):** Menguji *routing* dan *ping* antarsubnet melalui GNS3 MikroTik CHR dan Loopback Adapter.
 * **T07 (Keamanan):** Memastikan port yang tidak terpakai ditutup dan kredensial database/token tidak terekspos di repositori publik.
-* **T08 (Simulasi Gangguan):** Memutus koneksi MQTT / mengirim nilai anomali `< 5°C` dan mendokumentasikan proses diagnosis serta pemulihannya.
+* **T08 (Simulasi Gangguan):** Memutus koneksi MQTT / mengirim nilai anomali `< 10.0°C` dan mendokumentasikan proses diagnosis serta pemulihannya.
 * **T09 (Kolaborasi):** Memastikan seluruh perubahan terekam melalui *Issue*, *Branching*, dan *Merge Request* di GitLab.

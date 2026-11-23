@@ -64,7 +64,7 @@ void loop() {
 
     String status = "NORMAL";
     if (temp > 32.0) status = "CRITICAL_OVERHEAT";
-    else if (temp < 5.0) status = "SYSTEM_SENSOR_ANOMALY";
+    else if (temp < 10.0) status = "SYSTEM_SENSOR_ANOMALY";
     else if (hum > 70.0) status = "HIGH_HUMIDITY_WARNING";
 
     lcd.clear();

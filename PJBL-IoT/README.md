@@ -95,7 +95,7 @@ PJBL-IoT/
 │   │   ├── dokumentasi-dashboard-dan-alarm.md # Panduan konfigurasi widget & 4 threshold alarm
 │   │   ├── dashboard-normal.jpg            # Bukti visualisasi dashboard kondisi normal
 │   │   ├── dashboard-critical.jpg          # Bukti aktivasi alarm overheat (>32°C)
-│   │   └── dashboard-anomali.jpg           # Bukti alarm anomali sensor (<5°C)
+│   │   └── dashboard-anomali.jpg           # Bukti alarm anomali sensor (<10.0°C)
 │   └── 06-pengujian-dan-evaluasi/          # Luaran Minggu 14-15: QA & Troubleshooting
 │       ├── laporan-pengujian-sistem.md     # Rekapitulasi matriks pengujian T01 s/d T09 (PASS)
 │       └── analisis-gangguan-troubleshooting.md # Root Cause Analysis (RCA) kasus sensor NaN & MQTT
