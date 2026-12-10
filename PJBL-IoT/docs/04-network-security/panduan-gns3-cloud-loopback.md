@@ -54,9 +54,10 @@ flowchart TD
 | **Server Farm / DMZ** | **Host Server (Docker)** | `KM-TEST Loopback` | `192.168.21.2` | `/24` | `192.168.21.1` | Menjalankan Nginx (:80), Mosquitto (:1883), ThingsBoard (:8080), PostgreSQL |
 | **Client LAN** | **MikroTik CHR** | `ether2` | `192.168.20.1` | `/24` | - | Gateway router menuju subnet workstation klien |
 | **Client LAN** | **PC1-Client (VPCS)** | `e0` | `192.168.20.10` | `/24` | `192.168.20.1` | Klien penguji web dashboard & latency jaringan |
-| **Client LAN** | **PC2-Client (VPCS)** | `e0` | `192.168.20.20` | `/24` | `192.168.20.1` | Klien penguji redundansi akses jaringan |
+| **Client LAN** | **Webterm (Firefox)** | `eth0` | `192.168.20.15` | `/24` | `192.168.20.1` | Klien browser GUI di dalam GNS3 VM untuk akses ThingsBoard |
 | **IoT Sensor** | **MikroTik CHR** | `ether3` | `192.168.10.1` | `/24` | - | Gateway router menuju subnet perangkat IoT |
 | **IoT Sensor** | **Node-IoT (VPCS)** | `e0` | `192.168.10.10` | `/24` | `192.168.10.1` | Node penguji konektivitas segmen sensor |
+| **WAN Outbound** | **MikroTik CHR (NAT2)** | `ether4` | `DHCP (192.168.42.x)` | `/24` | `NAT GNS3 VM` | Interface WAN DHCP Client + NAT Masquerade untuk akses internet keluar |
 | **IoT Sensor** | **ESP32 (Wokwi)** | `WiFi Wokwi` | Dinamis / Host-NAT | `/24` | `192.168.21.2` | Mengirim payload MQTT ke `192.168.21.2:1883` |
 
 ---

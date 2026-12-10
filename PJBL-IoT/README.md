@@ -96,9 +96,12 @@ PJBL-IoT/
 │   │   ├── dashboard-normal.jpg            # Bukti visualisasi dashboard kondisi normal
 │   │   ├── dashboard-critical.jpg          # Bukti aktivasi alarm overheat (>32°C)
 │   │   └── dashboard-anomali.jpg           # Bukti alarm anomali sensor (<10.0°C)
-│   └── 06-pengujian-dan-evaluasi/          # Luaran Minggu 14-15: QA & Troubleshooting
-│       ├── laporan-pengujian-sistem.md     # Rekapitulasi matriks pengujian T01 s/d T09 (PASS)
-│       └── analisis-gangguan-troubleshooting.md # Root Cause Analysis (RCA) kasus sensor NaN & MQTT
+│   ├── 06-pengujian-dan-evaluasi/          # Luaran Minggu 14-15: QA & Troubleshooting
+│   │   ├── laporan-pengujian-sistem.md     # Rekapitulasi matriks pengujian T01 s/d T09 (PASS)
+│   │   └── analisis-gangguan-troubleshooting.md # Root Cause Analysis (RCA) kasus sensor NaN & MQTT
+│   └── 07-final-documentation/             # Dokumentasi Verifikasi Final & Bukti SPS Lengkap
+│       ├── verifikasi-final-sistem-sps.md  # Laporan verifikasi end-to-end 10 aspek & 22 indikator SPS
+│       └── 01-*.png s/d 09-*.png           # 17 tangkapan layar bukti live sistem (GNS3, Docker, Wokwi, TB)
 ├── docker/                                 # Konfigurasi deployment kontainer server
 │   ├── docker-compose.yml                  # Konfigurasi dasar layanan ThingsBoard & PostgreSQL
 │   ├── docker-compose.production.yml       # Konfigurasi hardened 4-in-1 (TB, Postgres, Mosquitto, Nginx)

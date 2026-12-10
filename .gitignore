@@ -1,1 +1,6 @@
 **/.pio/
+**/~$*
+*.ova
+*.vdi
+*.vmdk
+PJBL-IoT/iot/GNS3.VM.VirtualBox.2.2.61/
